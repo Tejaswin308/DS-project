@@ -1,47 +1,78 @@
 import { useState, useCallback } from 'react';
 import type { Experiment, ExperimentFormData } from '../types/experiment';
-import { loadExperiments, saveExperiments, generateId } from '../utils/storage';
+import {
+  loadExperiments,
+  saveExperiments,
+  loadCloudExperiments,
+  saveCloudExperiments,
+  generateId,
+} from '../utils/storage';
+import { cloudDefaultExperiments } from '../data/cloudComputingData';
 
-export function useExperiments() {
-  const [experiments, setExperiments] = useState<Experiment[]>(() => loadExperiments());
+export function useExperiments(subject: 'data-science' | 'cloud-computing' = 'data-science') {
+  const isCloud = subject === 'cloud-computing';
 
-  const addExperiment = useCallback((data: ExperimentFormData) => {
-    const now = new Date().toISOString();
-    const newExp: Experiment = {
-      ...data,
-      id: generateId(),
-      createdAt: now,
-      updatedAt: now,
-    };
-    setExperiments(prev => {
-      const updated = [...prev, newExp].sort((a, b) => a.number - b.number);
-      saveExperiments(updated);
-      return updated;
-    });
-    return newExp;
-  }, []);
+  const [experiments, setExperiments] = useState<Experiment[]>(() =>
+    isCloud ? loadCloudExperiments(cloudDefaultExperiments) : loadExperiments()
+  );
 
-  const updateExperiment = useCallback((id: string, data: ExperimentFormData) => {
-    setExperiments(prev => {
-      const updated = prev
-        .map(exp =>
-          exp.id === id
-            ? { ...exp, ...data, updatedAt: new Date().toISOString() }
-            : exp
-        )
-        .sort((a, b) => a.number - b.number);
-      saveExperiments(updated);
-      return updated;
-    });
-  }, []);
+  const persist = useCallback(
+    (updated: Experiment[]) => {
+      if (isCloud) {
+        saveCloudExperiments(updated);
+      } else {
+        saveExperiments(updated);
+      }
+    },
+    [isCloud]
+  );
 
-  const deleteExperiment = useCallback((id: string) => {
-    setExperiments(prev => {
-      const updated = prev.filter(exp => exp.id !== id);
-      saveExperiments(updated);
-      return updated;
-    });
-  }, []);
+  const addExperiment = useCallback(
+    (data: ExperimentFormData) => {
+      const now = new Date().toISOString();
+      const newExp: Experiment = {
+        ...data,
+        id: generateId(),
+        createdAt: now,
+        updatedAt: now,
+      };
+      setExperiments(prev => {
+        const updated = [...prev, newExp].sort((a, b) => a.number - b.number);
+        persist(updated);
+        return updated;
+      });
+      return newExp;
+    },
+    [persist]
+  );
+
+  const updateExperiment = useCallback(
+    (id: string, data: ExperimentFormData) => {
+      setExperiments(prev => {
+        const updated = prev
+          .map(exp =>
+            exp.id === id
+              ? { ...exp, ...data, updatedAt: new Date().toISOString() }
+              : exp
+          )
+          .sort((a, b) => a.number - b.number);
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist]
+  );
+
+  const deleteExperiment = useCallback(
+    (id: string) => {
+      setExperiments(prev => {
+        const updated = prev.filter(exp => exp.id !== id);
+        persist(updated);
+        return updated;
+      });
+    },
+    [persist]
+  );
 
   const getExperiment = useCallback(
     (id: string) => experiments.find(exp => exp.id === id),

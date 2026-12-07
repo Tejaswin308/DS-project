@@ -5,6 +5,7 @@ import { defaultStudent } from '../data/defaultStudent';
 
 const KEYS = {
   experiments: 'dsLab_experiments',
+  cloudExperiments: 'ccLab_experiments',
   studentProfile: 'dsLab_studentProfile',
   settings: 'dsLab_settings',
 } as const;
@@ -87,6 +88,23 @@ export function loadExperiments(): Experiment[] {
 
 export function saveExperiments(experiments: Experiment[]): void {
   localStorage.setItem(KEYS.experiments, JSON.stringify(experiments));
+}
+
+// ── Cloud Computing Experiments ──────────────────────────────
+export function loadCloudExperiments(defaults: Experiment[] = []): Experiment[] {
+  const raw = localStorage.getItem(KEYS.cloudExperiments);
+  if (!raw) {
+    if (defaults.length > 0) {
+      saveCloudExperiments(defaults);
+    }
+    return defaults;
+  }
+  const parsed = safeJsonParse<Experiment[]>(raw, defaults);
+  return Array.isArray(parsed) ? [...parsed].sort((a, b) => a.number - b.number) : defaults;
+}
+
+export function saveCloudExperiments(experiments: Experiment[]): void {
+  localStorage.setItem(KEYS.cloudExperiments, JSON.stringify(experiments));
 }
 
 // ── Student Profile ───────────────────────────────────────────

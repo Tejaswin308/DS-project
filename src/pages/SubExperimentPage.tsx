@@ -6,12 +6,19 @@ import VideoPlayer from '../components/VideoPlayer';
 import GitHubLink from '../components/GitHubLink';
 import CodeBlock from '../components/CodeBlock';
 import InteractiveCodeEditor from '../components/InteractiveCodeEditor';
+import SubjectSubNav from '../components/SubjectSubNav';
 
 interface SubExperimentPageProps {
   experiments: Experiment[];
+  subject?: 'data-science' | 'cloud-computing';
+  basePath?: string;
 }
 
-export default function SubExperimentPage({ experiments }: SubExperimentPageProps) {
+export default function SubExperimentPage({
+  experiments,
+  subject = 'data-science',
+  basePath = '/data-science',
+}: SubExperimentPageProps) {
   const { id, sub } = useParams<{ id: string; sub: 'a' | 'b' }>();
   const navigate = useNavigate();
 
@@ -19,14 +26,17 @@ export default function SubExperimentPage({ experiments }: SubExperimentPageProp
 
   if (!experiment) {
     return (
-      <div className="container-max py-20 text-center">
-        <div className="text-6xl font-black mb-4" style={{ color: 'var(--c-text-3)' }}>404</div>
-        <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--c-text)' }}>Experiment Not Found</h2>
-        <Link to="/" className="btn-primary inline-flex">
-          <ArrowLeft size={16} />
-          Back to Experiments
-        </Link>
-      </div>
+      <>
+        <SubjectSubNav subject={subject} />
+        <div className="container-max py-20 text-center">
+          <div className="text-6xl font-black mb-4" style={{ color: 'var(--c-text-3)' }}>404</div>
+          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--c-text)' }}>Experiment Not Found</h2>
+          <Link to={basePath || '/'} className="btn-primary inline-flex">
+            <ArrowLeft size={16} />
+            Back to Experiments
+          </Link>
+        </div>
+      </>
     );
   }
 
@@ -37,21 +47,23 @@ export default function SubExperimentPage({ experiments }: SubExperimentPageProp
   const fullLabel = `EXPERIMENT ${mainNumber}${subLabel.toUpperCase()}`;
 
   return (
-    <main className="container-max py-8">
-      {/* Breadcrumb back */}
-      <div className="flex flex-wrap items-center gap-2 mb-6">
-        <button onClick={() => navigate(-1)} className="btn-ghost -ml-2" aria-label="Go back">
-          <ArrowLeft size={15} />
-          Back
-        </button>
-        <span style={{ color: 'var(--c-border-2)' }} className="text-sm">/</span>
-        <Link
-          to={`/experiment/${experiment.id}`}
-          className="text-sm transition-colors font-medium"
-          style={{ color: 'var(--c-text-2)' }}
-        >
-          {experiment.title}
-        </Link>
+    <>
+      <SubjectSubNav subject={subject} />
+      <main className="container-max py-8">
+        {/* Breadcrumb back */}
+        <div className="flex flex-wrap items-center gap-2 mb-6">
+          <button onClick={() => navigate(-1)} className="btn-ghost -ml-2" aria-label="Go back">
+            <ArrowLeft size={15} />
+            Back
+          </button>
+          <span style={{ color: 'var(--c-border-2)' }} className="text-sm">/</span>
+          <Link
+            to={`${basePath}/experiment/${experiment.id}`}
+            className="text-sm transition-colors font-medium"
+            style={{ color: 'var(--c-text-2)' }}
+          >
+            {experiment.title}
+          </Link>
         <span style={{ color: 'var(--c-border-2)' }} className="text-sm">/</span>
         <span className="text-sm font-semibold" style={{ color: 'var(--c-accent)' }}>
           Experiment {mainNumber}{subLabel.toUpperCase()}
@@ -165,7 +177,7 @@ export default function SubExperimentPage({ experiments }: SubExperimentPageProp
       <div className="mt-8 flex gap-3 flex-wrap">
         {isA ? (
           <Link
-            to={`/experiment/${experiment.id}/b`}
+            to={`${basePath}/experiment/${experiment.id}/b`}
             className="btn-outline"
           >
             Next: Experiment {mainNumber}B
@@ -173,18 +185,19 @@ export default function SubExperimentPage({ experiments }: SubExperimentPageProp
           </Link>
         ) : (
           <Link
-            to={`/experiment/${experiment.id}/a`}
+            to={`${basePath}/experiment/${experiment.id}/a`}
             className="btn-outline"
           >
             <ArrowLeft size={13} />
             Previous: Experiment {mainNumber}A
           </Link>
         )}
-        <Link to={`/experiment/${experiment.id}`} className="btn-ghost">
+        <Link to={`${basePath}/experiment/${experiment.id}`} className="btn-ghost">
           View Full Experiment
         </Link>
       </div>
-    </main>
+      </main>
+    </>
   );
 }
 

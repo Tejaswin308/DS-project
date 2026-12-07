@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Database, Plus, Search, X, FlaskConical } from 'lucide-react';
+import { Database, Cloud, Plus, Search, X, FlaskConical } from 'lucide-react';
 import HeroSection from '../components/HeroSection';
-
+import SubjectSubNav from '../components/SubjectSubNav';
 import ExperimentStats from '../components/ExperimentStats';
 import ExperimentFormModal from '../components/ExperimentFormModal';
 import DeleteConfirmModal from '../components/DeleteConfirmModal';
 import type { Experiment, ExperimentFormData } from '../types/experiment';
 import type { StudentProfile } from '../types/student';
+import { SUBJECT_CONFIGS } from '../data/cloudComputingData';
 
 interface HomePageProps {
   experiments: Experiment[];
@@ -20,23 +21,33 @@ interface HomePageProps {
   onViewIdCard?: () => void;
   searchExperiments: (q: string) => Experiment[];
   addToast: (msg: string, type?: 'success' | 'error' | 'warning' | 'info') => void;
+  subject?: 'data-science' | 'cloud-computing';
+  modulesCount?: number;
 }
 
 export default function HomePage({
   experiments, profile, stats,
   onAdd, onEdit, onDelete, onEditProfile, onViewIdCard,
   searchExperiments, addToast,
+  subject = 'data-science',
+  modulesCount = 6,
 }: HomePageProps) {
   const location = useLocation();
+  const config = SUBJECT_CONFIGS[subject];
+  const isCloud = subject === 'cloud-computing';
   const [search, setSearch] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [editModal, setEditModal] = useState<{ open: boolean; exp: Experiment | null }>({ open: false, exp: null });
   const [deleteModal, setDeleteModal] = useState<{ open: boolean; exp: Experiment | null }>({ open: false, exp: null });
 
   // Auto-scroll to experiments library when URL is /experiments or has #experiment-library;
-  // or scroll to the start (top) when navigating to '/'
+  // or scroll to the start (top) when navigating to subject root
   useEffect(() => {
-    if (location.pathname === '/experiments' || location.hash === '#experiment-library') {
+    if (
+      location.pathname === '/experiments' ||
+      location.pathname === `${config.basePath}/experiments` ||
+      location.hash === '#experiment-library'
+    ) {
       const el = document.getElementById('experiment-library');
       if (el) {
         const timer = setTimeout(() => {
@@ -44,10 +55,10 @@ export default function HomePage({
         }, 80);
         return () => clearTimeout(timer);
       }
-    } else if (location.pathname === '/' && !location.hash) {
+    } else if (!location.hash) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [location.pathname, location.hash]);
+  }, [location.pathname, location.hash, config.basePath]);
 
   const filteredExperiments = searchExperiments(search);
 
@@ -75,7 +86,15 @@ export default function HomePage({
 
   return (
     <>
-      <HeroSection profile={profile} onEditProfile={onEditProfile} onViewIdCard={onViewIdCard} />
+      <SubjectSubNav subject={subject} />
+      <HeroSection
+        profile={profile}
+        onEditProfile={onEditProfile}
+        onViewIdCard={onViewIdCard}
+        subject={subject}
+        modulesCount={modulesCount}
+        experimentsCount={stats.total}
+      />
 
       <main className="container-max pb-16 pt-8">
         <section
@@ -90,10 +109,10 @@ export default function HomePage({
             className="text-2xl font-bold mb-1 leading-tight"
             style={{ color: 'var(--c-text)' }}
           >
-            Practical Data Science Experiments
+            {config.libraryTitle}
           </h2>
               <p className="text-sm mb-5" style={{ color: 'var(--c-text-2)' }}>
-                Click any experiment number to open its full details.
+                {config.librarySubtitle}
               </p>
 
               {/* Stats */}
@@ -201,7 +220,11 @@ export default function HomePage({
               {/* Number grid / empty state */}
               <div style={{ marginTop: '0px' }} aria-label="Experiments grid">
                 {filteredExperiments.length === 0 ? (
-                  <EmptyState hasSearch={!!search} onAdd={() => setAddModalOpen(true)} />
+                  <EmptyState
+                    hasSearch={!!search}
+                    onAdd={() => setAddModalOpen(true)}
+                    isCloud={isCloud}
+                  />
                 ) : (
                   <>
                     {/* Result label when searching */}
@@ -217,6 +240,7 @@ export default function HomePage({
                         <ExperimentNumberCard
                           key={exp.id}
                           experiment={exp}
+                          basePath={config.basePath}
                           onEdit={() => setEditModal({ open: true, exp })}
                           onDelete={() => setDeleteModal({ open: true, exp })}
                         />
@@ -280,10 +304,12 @@ export default function HomePage({
 ───────────────────────────────────────────────────────── */
 function ExperimentNumberCard({
   experiment,
+  basePath,
   onEdit,
   onDelete,
 }: {
   experiment: Experiment;
+  basePath: string;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -302,7 +328,7 @@ function ExperimentNumberCard({
     >
       {/* Main clickable card */}
       <Link
-        to={`/experiment/${experiment.id}`}
+        to={`${basePath}/experiment/${experiment.id}`}
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -448,7 +474,15 @@ function ExperimentNumberCard({
 /* ─────────────────────────────────────────────────────────
    Empty State
 ───────────────────────────────────────────────────────── */
-function EmptyState({ hasSearch, onAdd }: { hasSearch: boolean; onAdd: () => void }) {
+function EmptyState({
+  hasSearch,
+  onAdd,
+  isCloud = false,
+}: {
+  hasSearch: boolean;
+  onAdd: () => void;
+  isCloud?: boolean;
+}) {
   return (
     <div
       className="flex flex-col items-center justify-center py-16 text-center rounded-2xl border"
@@ -461,14 +495,24 @@ function EmptyState({ hasSearch, onAdd }: { hasSearch: boolean; onAdd: () => voi
           borderColor: 'rgba(14,165,168,0.3)',
         }}
       >
-        <Database size={24} style={{ color: 'var(--c-accent)', opacity: 0.7 }} />
+        {isCloud ? (
+          <Cloud size={24} style={{ color: 'var(--c-accent)', opacity: 0.8 }} />
+        ) : (
+          <Database size={24} style={{ color: 'var(--c-accent)', opacity: 0.7 }} />
+        )}
       </div>
       <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--c-text)' }}>
-        {hasSearch ? 'No experiments found' : 'No experiments yet'}
+        {hasSearch
+          ? 'No experiments found'
+          : isCloud
+          ? 'Cloud Computing Experiments Ready'
+          : 'No experiments yet'}
       </h3>
-      <p className="text-sm mb-5" style={{ color: 'var(--c-text-3)' }}>
+      <p className="text-sm mb-5 max-w-md px-4" style={{ color: 'var(--c-text-3)' }}>
         {hasSearch
           ? 'Try a different keyword or clear the search.'
+          : isCloud
+          ? 'Cloud Computing curriculum experiments will be added soon. You can also add a new experiment manually right now.'
           : 'Your laboratory is empty. Add your first experiment.'}
       </p>
       {!hasSearch && (

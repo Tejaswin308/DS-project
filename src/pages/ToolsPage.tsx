@@ -1,14 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { ExternalLink, Search, X } from 'lucide-react';
+import SubjectSubNav from '../components/SubjectSubNav';
+import { cloudToolsData, SUBJECT_CONFIGS, type SubjectTool } from '../data/cloudComputingData';
 
-interface Tool {
-  name: string;
-  description: string;
-  category: string;
-  url: string;
-  icon: string;
-  badge?: string;
-}
+type Tool = SubjectTool;
 
 const tools: Tool[] = [
   // Languages & Environments
@@ -164,8 +159,6 @@ const tools: Tool[] = [
   },
 ];
 
-const categories = ['All', ...Array.from(new Set(tools.map(t => t.category)))];
-
 const categoryColors: Record<string, string> = {
   Language:     '#0EA5A8',
   Environment:  '#6366F1',
@@ -179,11 +172,22 @@ const categoryColors: Record<string, string> = {
   Platform:     '#059669',
 };
 
-export default function ToolsPage() {
+interface ToolsPageProps {
+  subject?: 'data-science' | 'cloud-computing';
+}
+
+export default function ToolsPage({ subject = 'data-science' }: ToolsPageProps) {
+  const config = SUBJECT_CONFIGS[subject];
+  const activeTools = subject === 'cloud-computing' ? cloudToolsData : tools;
+  const categories = useMemo(
+    () => ['All', ...Array.from(new Set(activeTools.map(t => t.category)))],
+    [activeTools]
+  );
+
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [search, setSearch] = useState('');
 
-  const filtered = tools.filter(t => {
+  const filtered = activeTools.filter(t => {
     const matchCat = selectedCategory === 'All' || t.category === selectedCategory;
     const q = search.toLowerCase();
     const matchSearch = !q || t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
@@ -192,6 +196,7 @@ export default function ToolsPage() {
 
   return (
     <main className="page-enter">
+      <SubjectSubNav subject={subject} />
       {/* Hero */}
       <section
         className="py-12 md:py-16 relative overflow-hidden"
@@ -213,14 +218,13 @@ export default function ToolsPage() {
             className="font-black mb-4"
             style={{ fontSize: 'clamp(28px, 4vw, 44px)', color: 'var(--c-text)' }}
           >
-            Data Science <span className="gradient-text">Tools &amp; Libraries</span>
+            {config.name} <span className="gradient-text">{config.toolsHeadingAccent}</span>
           </h1>
           <p
             className="text-base md:text-lg leading-relaxed max-w-2xl mb-8"
             style={{ color: 'var(--c-text-2)' }}
           >
-            A curated collection of {tools.length} essential tools, libraries, and platforms used across
-            the DS Lab curriculum at Mohan Babu University.
+            A curated collection of {activeTools.length > 0 ? activeTools.length : ''} {config.toolsDescription}
           </p>
 
           {/* Search */}
@@ -301,9 +305,15 @@ export default function ToolsPage() {
               borderColor: 'var(--c-border)',
             }}
           >
-            <div className="text-4xl mb-3">🔍</div>
-            <p className="font-semibold mb-1" style={{ color: 'var(--c-text)' }}>No tools found</p>
-            <p className="text-sm" style={{ color: 'var(--c-text-3)' }}>Try a different keyword or category.</p>
+            <div className="text-4xl mb-3">{activeTools.length === 0 ? '☁️' : '🔍'}</div>
+            <p className="font-semibold mb-1" style={{ color: 'var(--c-text)' }}>
+              {activeTools.length === 0 ? `${config.name} Tools Coming Soon` : 'No tools found'}
+            </p>
+            <p className="text-sm" style={{ color: 'var(--c-text-3)' }}>
+              {activeTools.length === 0
+                ? 'Tools and cloud platforms for this subject will be added soon.'
+                : 'Try a different keyword or category.'}
+            </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -318,7 +328,7 @@ export default function ToolsPage() {
           className="mt-6 text-xs text-center"
           style={{ color: 'var(--c-text-3)' }}
         >
-          Showing {filtered.length} of {tools.length} tools
+          Showing {filtered.length} of {activeTools.length} tools
         </p>
       </section>
     </main>

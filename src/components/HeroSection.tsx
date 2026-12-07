@@ -1,15 +1,28 @@
 import React from 'react';
-import { Code2, ArrowRight, BarChart3 } from 'lucide-react';
+import { Code2, ArrowRight, BarChart3, Cloud } from 'lucide-react';
 import type { StudentProfile } from '../types/student';
 import StudentProfileCard from './StudentProfileCard';
+import { SUBJECT_CONFIGS } from '../data/cloudComputingData';
 
 interface HeroSectionProps {
   profile: StudentProfile;
   onEditProfile: () => void;
   onViewIdCard?: () => void;
+  subject?: 'data-science' | 'cloud-computing';
+  modulesCount?: number;
+  experimentsCount?: number;
 }
 
-export default function HeroSection({ profile, onEditProfile, onViewIdCard }: HeroSectionProps) {
+export default function HeroSection({
+  profile,
+  onEditProfile,
+  onViewIdCard,
+  subject = 'data-science',
+  modulesCount = 6,
+  experimentsCount = 10,
+}: HeroSectionProps) {
+  const config = SUBJECT_CONFIGS[subject];
+  const isCloud = subject === 'cloud-computing';
 
   const scrollToExperiments = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -69,7 +82,7 @@ export default function HeroSection({ profile, onEditProfile, onViewIdCard }: He
           {/* LEFT – Text content */}
           <div style={{ minWidth: 0 }}>
             <div className="section-label" style={{ marginBottom: 14 }}>
-              Data Science Laboratory · MBU
+              {config.heroBadge}
             </div>
 
             <h1
@@ -82,10 +95,10 @@ export default function HeroSection({ profile, onEditProfile, onViewIdCard }: He
                 marginBottom: 18,
               }}
             >
-              Experiments,{' '}
-              <span className="gradient-text">Analysis</span>
+              {config.heroTitlePrefix}
+              <span className="gradient-text">{config.heroTitleAccent}</span>
               <br />
-              &amp; Learning
+              {config.heroTitleSuffix}
             </h1>
 
             <p
@@ -97,9 +110,7 @@ export default function HeroSection({ profile, onEditProfile, onViewIdCard }: He
                 marginBottom: 28,
               }}
             >
-              Explore practical Data Science experiments designed for hands-on
-              analytical learning, programming practice and research at
-              Mohan Babu University.
+              {config.heroDescription}
             </p>
 
             {/* Action buttons — always in a row, same height */}
@@ -117,7 +128,7 @@ export default function HeroSection({ profile, onEditProfile, onViewIdCard }: He
                   transition: 'all 150ms',
                 }}
               >
-                <BarChart3 size={16} />
+                {isCloud ? <Cloud size={16} /> : <BarChart3 size={16} />}
                 Explore Experiments
               </button>
 
@@ -145,9 +156,9 @@ export default function HeroSection({ profile, onEditProfile, onViewIdCard }: He
 
             {/* Quick stats */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 36 }}>
-              <QuickStat number="06" label="Modules" />
+              <QuickStat number={String(modulesCount).padStart(2, '0')} label="Modules" />
               <div style={{ width: 1, height: 32, background: 'var(--c-border)', flexShrink: 0 }} />
-              <QuickStat number="10" label="Experiments" />
+              <QuickStat number={String(experimentsCount).padStart(2, '0')} label="Experiments" />
               <div style={{ width: 1, height: 32, background: 'var(--c-border)', flexShrink: 0 }} />
               <QuickStat number="100%" label="Practical" />
             </div>
@@ -158,7 +169,12 @@ export default function HeroSection({ profile, onEditProfile, onViewIdCard }: He
             className="float-anim hero-card-col"
             style={{ width: 390, flexShrink: 0 }}
           >
-            <StudentProfileCard profile={profile} onEdit={onEditProfile} onViewIdCard={onViewIdCard} />
+            <StudentProfileCard
+              profile={profile}
+              onEdit={onEditProfile}
+              onViewIdCard={onViewIdCard}
+              subjectOverride={isCloud ? 'Cloud Computing' : undefined}
+            />
           </div>
 
         </div>

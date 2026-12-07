@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   ChevronDown,
   ChevronUp,
@@ -16,14 +16,28 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { modulesData, type Module } from '../data/modulesData';
+import { cloudModulesData, SUBJECT_CONFIGS } from '../data/cloudComputingData';
 import ModulePdfReaderModal from '../components/ModulePdfReaderModal';
+import SubjectSubNav from '../components/SubjectSubNav';
 
-export default function ModulesPage() {
-  const [expandedId, setExpandedId] = useState<string | null>(modulesData[0]?.id || null);
+interface ModulesPageProps {
+  subject?: 'data-science' | 'cloud-computing';
+}
+
+export default function ModulesPage({ subject = 'data-science' }: ModulesPageProps) {
+  const config = SUBJECT_CONFIGS[subject];
+  const activeModules = subject === 'cloud-computing' ? cloudModulesData : modulesData;
+  const [expandedId, setExpandedId] = useState<string | null>(activeModules[0]?.id || null);
   const [activeTabs, setActiveTabs] = useState<Record<string, 'topics' | 'outcomes' | 'pages'>>({});
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [pdfModalModule, setPdfModalModule] = useState<Module | null>(null);
   const [pdfModalInitialPage, setPdfModalInitialPage] = useState<number>(1);
+
+  useEffect(() => {
+    setExpandedId(activeModules[0]?.id || null);
+    setSearchQuery('');
+    setPdfModalModule(null);
+  }, [subject, activeModules]);
 
   const toggle = (id: string) => setExpandedId(prev => (prev === id ? null : id));
 
@@ -37,19 +51,19 @@ export default function ModulesPage() {
   };
 
   const totalExperiments = useMemo(
-    () => modulesData.reduce((acc, m) => acc + m.experiments, 0),
-    []
+    () => activeModules.reduce((acc, m) => acc + m.experiments, 0),
+    [activeModules]
   );
   const totalTopics = useMemo(
-    () => modulesData.reduce((acc, m) => acc + m.topics.length, 0),
-    []
+    () => activeModules.reduce((acc, m) => acc + m.topics.length, 0),
+    [activeModules]
   );
 
   // Filter modules based on search
   const filteredModules = useMemo(() => {
-    if (!searchQuery.trim()) return modulesData;
+    if (!searchQuery.trim()) return activeModules;
     const q = searchQuery.toLowerCase();
-    return modulesData.filter(m => {
+    return activeModules.filter(m => {
       const matchTitle = m.title.toLowerCase().includes(q);
       const matchSubtitle = m.subtitle.toLowerCase().includes(q);
       const matchTopics = m.topics.some(
@@ -58,10 +72,11 @@ export default function ModulesPage() {
       const matchOutcomes = m.outcomes.some(o => o.toLowerCase().includes(q));
       return matchTitle || matchSubtitle || matchTopics || matchOutcomes;
     });
-  }, [searchQuery]);
+  }, [searchQuery, activeModules]);
 
   return (
     <main className="page-enter" style={{ paddingBottom: '80px' }}>
+      <SubjectSubNav subject={subject} />
       {/* ─────────────────────────────────────────────────────────────
           HERO SECTION – Balanced, Spacious, Zero Overlaps
       ───────────────────────────────────────────────────────────── */}
@@ -112,7 +127,7 @@ export default function ModulesPage() {
               }}
             >
               <GraduationCap size={15} />
-              <span>B.Tech Data Science (22DS102006) • Academic Curriculum</span>
+              <span>{config.modulesBadge}</span>
             </div>
 
             {/* Title */}
@@ -140,8 +155,7 @@ export default function ModulesPage() {
                 margin: '0 auto 30px auto',
               }}
             >
-              Master theoretical foundations, laboratory experiments, and validated algorithms.
-              Browse complete lecture notes, formulas, and download verified PDF course packs for every module.
+              {config.modulesDescription}
             </p>
 
             {/* Metrics Ribbon (Placed above search so there is zero overlap) */}
@@ -154,11 +168,11 @@ export default function ModulesPage() {
                 margin: '0 auto 30px auto',
               }}
             >
-              <MetricItem icon={<Layers size={17} />} value={String(modulesData.length)} label="Modules" />
+              <MetricItem icon={<Layers size={17} />} value={String(activeModules.length)} label="Modules" />
               <MetricItem icon={<FlaskConical size={17} />} value={String(totalExperiments)} label="Experiments" />
-              <MetricItem icon={<Clock size={17} />} value="28" label="Total Weeks" />
+              <MetricItem icon={<Clock size={17} />} value={config.totalWeeks} label="Total Weeks" />
               <MetricItem icon={<BookOpen size={17} />} value={String(totalTopics)} label="Core Topics" />
-              <MetricItem icon={<FileText size={17} />} value={String(modulesData.length)} label="PDF Handouts" />
+              <MetricItem icon={<FileText size={17} />} value={String(activeModules.length)} label="PDF Handouts" />
             </div>
 
             {/* Search Bar with dedicated spacing */}
@@ -239,18 +253,24 @@ export default function ModulesPage() {
           >
             <BookOpen size={40} style={{ margin: '0 auto 12px auto', color: 'var(--c-text-3)' }} />
             <h3 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--c-text)', marginBottom: '6px' }}>
-              No matching modules found
+              {activeModules.length === 0
+                ? `${config.name} Modules Coming Soon`
+                : 'No matching modules found'}
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--c-text-2)', marginBottom: '18px' }}>
-              Try searching with different keywords like "regression", "SVD", or "entropy".
+              {activeModules.length === 0
+                ? 'Module syllabus, topics, and PDF handouts will appear here once the curriculum data is added.'
+                : 'Try searching with different keywords like "regression", "SVD", or "entropy".'}
             </p>
-            <button
-              onClick={() => setSearchQuery('')}
-              className="btn-primary"
-              style={{ fontSize: '12px', padding: '8px 18px' }}
-            >
-              Reset Search
-            </button>
+            {activeModules.length > 0 && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="btn-primary"
+                style={{ fontSize: '12px', padding: '8px 18px' }}
+              >
+                Reset Search
+              </button>
+            )}
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>

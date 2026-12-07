@@ -6,12 +6,19 @@ import VideoPlayer from '../components/VideoPlayer';
 import GitHubLink from '../components/GitHubLink';
 import CodeBlock from '../components/CodeBlock';
 import InteractiveCodeEditor from '../components/InteractiveCodeEditor';
+import SubjectSubNav from '../components/SubjectSubNav';
 
 interface ExperimentDetailsPageProps {
   experiments: Experiment[];
+  subject?: 'data-science' | 'cloud-computing';
+  basePath?: string;
 }
 
-export default function ExperimentDetailsPage({ experiments }: ExperimentDetailsPageProps) {
+export default function ExperimentDetailsPage({
+  experiments,
+  subject = 'data-science',
+  basePath = '/data-science',
+}: ExperimentDetailsPageProps) {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
@@ -19,22 +26,27 @@ export default function ExperimentDetailsPage({ experiments }: ExperimentDetails
 
   if (!experiment) {
     return (
-      <div className="container-max py-20 text-center">
-        <div className="text-6xl font-black mb-4" style={{ color: 'var(--c-text-3)' }}>404</div>
-        <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--c-text)' }}>Experiment Not Found</h2>
-        <p className="mb-6" style={{ color: 'var(--c-text-2)' }}>The experiment you are looking for doesn't exist or was deleted.</p>
-        <Link to="/" className="btn-primary inline-flex">
-          <ArrowLeft size={16} />
-          Back to Experiments
-        </Link>
-      </div>
+      <>
+        <SubjectSubNav subject={subject} />
+        <div className="container-max py-20 text-center">
+          <div className="text-6xl font-black mb-4" style={{ color: 'var(--c-text-3)' }}>404</div>
+          <h2 className="text-2xl font-bold mb-2" style={{ color: 'var(--c-text)' }}>Experiment Not Found</h2>
+          <p className="mb-6" style={{ color: 'var(--c-text-2)' }}>The experiment you are looking for doesn't exist or was deleted.</p>
+          <Link to={basePath || '/'} className="btn-primary inline-flex">
+            <ArrowLeft size={16} />
+            Back to Experiments
+          </Link>
+        </div>
+      </>
     );
   }
 
   const numberLabel = `EXPERIMENT ${String(experiment.number).padStart(2, '0')}`;
 
   return (
-    <main className="container-max py-8">
+    <>
+      <SubjectSubNav subject={subject} />
+      <main className="container-max py-8">
       {/* Back */}
       <button
         onClick={() => navigate(-1)}
@@ -133,13 +145,13 @@ export default function ExperimentDetailsPage({ experiments }: ExperimentDetails
             label={`${numberLabel}A`}
             title={experiment.experimentA.title || 'Experiment A'}
             description={experiment.experimentA.description || 'Sub-experiment A'}
-            href={`/experiment/${experiment.id}/a`}
+            href={`${basePath}/experiment/${experiment.id}/a`}
           />
           <SubExperimentCard
             label={`${numberLabel}B`}
             title={experiment.experimentB.title || 'Experiment B'}
             description={experiment.experimentB.description || 'Sub-experiment B'}
-            href={`/experiment/${experiment.id}/b`}
+            href={`${basePath}/experiment/${experiment.id}/b`}
           />
         </div>
       </section>
@@ -207,7 +219,8 @@ export default function ExperimentDetailsPage({ experiments }: ExperimentDetails
           </div>
         </section>
       )}
-    </main>
+      </main>
+    </>
   );
 }
 

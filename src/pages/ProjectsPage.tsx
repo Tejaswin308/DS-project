@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import SubjectSubNav from '../components/SubjectSubNav';
 import {
   ExternalLink,
   Search,
@@ -97,7 +98,7 @@ const projectsData: Project[] = [
     ],
     tags: ['React', 'TypeScript', 'Tailwind CSS', 'Pyodide (WASM)', 'Python 3', 'Lucide Icons'],
     githubUrl: 'https://github.com/Tejaswin308/DS-project',
-    demoUrl: '/',
+    demoUrl: '/data-science',
     isInternalDemo: true,
     icon: <FlaskConical size={22} className="text-indigo-400" />,
     accentColor: '#6366F1',
@@ -129,7 +130,11 @@ const projectsData: Project[] = [
 
 type CategoryFilter = 'All' | 'Featured' | 'Full Stack' | 'Data Science' | 'Web Apps';
 
-export default function ProjectsPage() {
+interface ProjectsPageProps {
+  subject?: 'data-science' | 'cloud-computing';
+}
+
+export default function ProjectsPage({ subject }: ProjectsPageProps = {}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('All');
 
@@ -157,6 +162,7 @@ export default function ProjectsPage() {
 
   return (
     <main className="page-enter" style={{ paddingBottom: '90px' }}>
+      {subject && <SubjectSubNav subject={subject} />}
       {/* ─────────────────────────────────────────────────────────────
           HERO BANNER
       ───────────────────────────────────────────────────────────── */}

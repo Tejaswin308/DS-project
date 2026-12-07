@@ -6,9 +6,10 @@ interface StudentProfileCardProps {
   profile: StudentProfile;
   onEdit: () => void;
   onViewIdCard?: () => void;
+  subjectOverride?: string;
 }
 
-export default function StudentProfileCard({ profile, onEdit, onViewIdCard }: StudentProfileCardProps) {
+export default function StudentProfileCard({ profile, onEdit, onViewIdCard, subjectOverride }: StudentProfileCardProps) {
   const [showMore, setShowMore] = useState(false);
 
   const socialLinks = [
@@ -102,7 +103,7 @@ export default function StudentProfileCard({ profile, onEdit, onViewIdCard }: St
             <DetailRow label="Roll No:" value={profile.rollNo || '—'} accent />
             <DetailRow label="Dept:" value={profile.branch || 'Data Science'} />
             <DetailRow label="Section:" value={profile.section || '—'} />
-            <DetailRow label="Subject:" value={profile.subject || 'Data Science'} highlight />
+            <DetailRow label="Subject:" value={subjectOverride || profile.subject || 'Data Science'} highlight />
             <div>
               <DetailRow label="Faculty:" value={profile.assistantProfessor || '—'} />
               <div style={{ paddingLeft: 74, marginTop: 1 }}>
