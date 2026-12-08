@@ -34,14 +34,14 @@ export default function Footer({ githubUrl }: FooterProps) {
                 className="font-bold text-base"
                 style={{ color: 'var(--c-text)' }}
               >
-                DS <span style={{ color: 'var(--c-accent)' }}>LAB</span>
+                Digital <span style={{ color: 'var(--c-accent)' }}>Library</span>
               </span>
             </div>
             <p
               className="text-xs font-medium"
               style={{ color: 'var(--c-text-3)' }}
             >
-              Data Science Laboratory – Experiments &amp; Projects
+              Digital Library – Data Science &amp; Cloud Computing Portal
             </p>
             <p
               className="text-xs mt-0.5"
@@ -70,7 +70,7 @@ export default function Footer({ githubUrl }: FooterProps) {
               className="text-xs"
               style={{ color: 'var(--c-text-3)' }}
             >
-              &copy; {new Date().getFullYear()} Data Science Laboratory · MBU
+              &copy; {new Date().getFullYear()} Digital Library · MBU
             </p>
           </div>
         </div>

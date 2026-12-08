@@ -55,11 +55,13 @@ export default function Header({ profile, onEditProfile }: HeaderProps) {
   const isCloudComputingRoute = location.pathname.startsWith('/cloud-computing');
   const isSubjectsActive = isDataScienceRoute || isCloudComputingRoute;
 
-  // Dynamic brand label reflecting active subject or main portal
-  const brandTitle = isCloudComputingRoute ? 'CLOUD' : 'DS';
-  const brandAccent = 'LAB';
+  // Brand label
+  const brandTitle = 'Digital';
+  const brandAccent = 'Library';
   const brandSubtitle = isCloudComputingRoute
     ? 'Cloud Computing Laboratory'
+    : isDataScienceRoute
+    ? 'Data Science Laboratory'
     : 'Data Science & Cloud Portal';
 
   const isActive = (href: string) => {
@@ -90,7 +92,7 @@ export default function Header({ profile, onEditProfile }: HeaderProps) {
             href="/"
             onClick={handleHomeClick}
             className="flex items-center gap-3 flex-shrink-0 group cursor-pointer"
-            aria-label="Academic Lab Home"
+            aria-label="Digital Library Home"
           >
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md transition-transform duration-200 group-hover:scale-105"
